@@ -17,19 +17,27 @@ export function getPreferredTheme(defaultTheme: Theme | undefined) {
 }
 
 /**
- * Hook that changes theme to follow changes to system preference.
+ * Hook that changes theme to follow changes to system preference,
+ * unless the site comes with a default theme.
  */
-export function usePreferredTheme({ setTheme }: { setTheme: (theme: Theme | null) => void }) {
+export function usePreferredTheme({
+  setTheme,
+  defaultTheme,
+}: {
+  setTheme: (theme: Theme | null) => void;
+  defaultTheme?: Theme;
+}) {
   // Listen for system-updates that change the preferred theme
   // This will modify the saved theme
   useEffect(() => {
+    if (defaultTheme !== undefined) return;
     const mediaQuery = window.matchMedia(PREFERS_LIGHT_MQ);
     const handleChange = () => {
       setTheme(mediaQuery.matches ? Theme.light : Theme.dark);
     };
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
+  }, [defaultTheme]);
 }
 
 function maybeGetStorage(useLocalStorage: boolean) {
@@ -68,7 +76,7 @@ export function useTheme({
   });
 
   // Listen for system-updates that change the preferred theme
-  usePreferredTheme({ setTheme });
+  usePreferredTheme({ setTheme, defaultTheme: overrideMediaTheme });
 
   // Listen for changes to theme, and propagate to server
   // This should be unidirectional; updates to the cookie do not trigger document rerenders
