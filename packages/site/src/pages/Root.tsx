@@ -32,6 +32,7 @@ import { Analytics } from '../seo/index.js';
 import { Error404 } from './Error404.js';
 import { ErrorUnhandled } from './ErrorUnhandled.js';
 import classNames from 'classnames';
+import { isTheme } from '@myst-theme/providers';
 
 export function Document({
   children,
@@ -68,9 +69,14 @@ export function Document({
         navigate,
       };
 
+  // The site may impose its own default over the system preference
+  const configuredTheme = config?.options?.default_theme;
+  const defaultTheme =
+    overrideMediaTheme ?? (isTheme(configuredTheme) ? configuredTheme : undefined);
+
   // (Local) theme state driven by session/localStorage
   const [theme, setTheme] = useTheme({
-    overrideMediaTheme: overrideMediaTheme ?? undefined,
+    overrideMediaTheme: defaultTheme,
     useLocalStorage: true,
   });
 
@@ -78,7 +84,7 @@ export function Document({
   const headAndLoader = (
     <>
       {head}
-      <BlockingThemeLoader useLocalStorage={true} />
+      <BlockingThemeLoader useLocalStorage={true} defaultTheme={defaultTheme} />
     </>
   );
 
